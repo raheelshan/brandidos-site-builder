@@ -2,7 +2,8 @@
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
 <body>
 <h1>Brandidos</h1>
-<div class="tabs"><button id="t-public" class="on">My site</button><button id="t-staff">Staff</button></div>
+<div class="tabs" id="tabs" hidden><button id="t-public" class="on">My site</button><button id="t-staff">Staff</button></div>
+<input name="website" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
 <form id="f">
   <label>Name <input id="name" required maxlength="120"></label>

@@ -1,6 +1,6 @@
 // Two modes, one extension.
 //  staff : POST /automation/lead-sites with the staff bearer token (stored locally, never shipped).
-//  public: POST /api/lead-sites/self with an email (no token). Server endpoint: see README.
+//  public: POST /extension/site with an email (no token); the site and claim link are emailed to that address.
 const BASE = 'https://brandidos.me';
 const PROFESSIONS = {
   developer: 'Developer', designer: 'Designer', consultant: 'Consultant', coach: 'Coach',
@@ -35,11 +35,12 @@ function say(html, err) { const s = $('status'); s.className = err ? 'err' : '';
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 (async () => {
-  const saved = await chrome.storage.local.get(['mode', 'token', 'phone', 'email']);
+  const saved = await chrome.storage.local.get(['mode', 'token', 'phone', 'email', 'staff']);
   if (saved.token) $('token').value = saved.token;
   if (saved.phone) $('phone').value = saved.phone;
   if (saved.email) $('email').value = saved.email;
-  setMode(saved.mode || 'public');
+  $('tabs').hidden = !saved.staff;
+  setMode(saved.staff && saved.mode ? saved.mode : 'public');
 
   // Read the open page: title (cleaned into a name guess) and URL.
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -52,7 +53,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 async function poll(id, headers) {
   for (let i = 0; i < 90; i++) {
     await new Promise((r) => setTimeout(r, 4000));
-    const res = await fetch(`${BASE}${mode === 'staff' ? '/automation/lead-sites/' : '/api/lead-sites/self/'}${id}`, { headers });
+    const res = await fetch(`${BASE}/automation/lead-sites/${id}`, { headers });
     const j = await res.json().catch(() => ({}));
     if (j.status === 'done') return j;
     if (j.status === 'failed') throw new Error(j.error || 'The build failed.');
@@ -72,10 +73,11 @@ $('f').onsubmit = async (e) => {
       city: $('city').value.trim() || null,
       phone: $('phone').value.trim() || null,
       photo_sources: pageUrl,
+      website: $('website').value,
     };
     if (profession.value === 'other') body.profession_other = $('other').value.trim();
     const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
-    let url = `${BASE}/api/lead-sites/self`;
+    let url = `${BASE}/extension/site`;
     if (mode === 'staff') {
       const token = $('token').value.trim();
       headers.Authorization = 'Bearer ' + token;
@@ -88,6 +90,7 @@ $('f').onsubmit = async (e) => {
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(j.message || Object.values(j.errors || {}).flat().join(' ') || 'Error ' + res.status);
+    if (mode === 'public') { say(esc(j.message || 'Check your email in a few minutes for your site.')); return; }
     const done = j.status === 'exists' ? j : await poll(j.id, headers);
     say(`Done. <a href="${esc(done.site)}" target="_blank">${esc(done.site)}</a>` +
         (mode === 'staff' && done.message ? `<br><br><textarea readonly rows="6" style="width:100%">${esc(done.message)}</textarea>` : '<br>Check your email to claim it.'));
