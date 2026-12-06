@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+<h1>Brandidos</h1>
+<div class="tabs"><button id="t-public" class="on">My site</button><button id="t-staff">Staff</button></div>
+
+<form id="f">
+  <label>Name <input id="name" required maxlength="120"></label>
+  <label>Profession
+    <select id="profession" required></select>
+  </label>
+  <label id="other-wrap" hidden>Your profession <input id="other" maxlength="60"></label>
+  <label>City <input id="city" maxlength="80"></label>
+  <label id="email-wrap">Email <input id="email" type="email"></label>
+  <label>Phone (WhatsApp) <input id="phone" maxlength="30" placeholder="0300 1234567"></label>
+  <label>This page <input id="source" readonly></label>
+  <label id="token-wrap" hidden>Automation token <input id="token" type="password"></label>
+  <button id="go" type="submit">Build my free site</button>
+</form>
+<p id="status"></p>
+<script src="popup.js"></script>
+</body></html>

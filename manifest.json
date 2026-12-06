@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Brandidos: Free Site From This Page",
+  "version": "0.1.0",
+  "description": "Turn a profile page (YouTube, Instagram, your website) into a free Brandidos demo site.",
+  "action": { "default_popup": "popup.html", "default_title": "Brandidos" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://brandidos.me/*"]
+}
