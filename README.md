@@ -1,5 +1,7 @@
 # Brandidos extension (separate from the app repo)
 
+Main website: https://brandidos.me
+
 Load: chrome://extensions -> Developer mode -> Load unpacked -> this folder.
 
 - Staff tab is hidden in the store build. Unlock it once in the popup console: chrome.storage.local.set({staff:true}).
